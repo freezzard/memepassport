@@ -1,0 +1,10 @@
+const test=require("node:test");const assert=require("node:assert");const c=require("../src/core");
+test("tier",()=>assert.equal(c.tierFor(200,40),"Gold"));
+test("tier none",()=>assert.equal(c.tierFor(2,1),"None"));
+test("commitment reveal",()=>assert.equal(c.commitment("intent:100","salt"),c.sha("intent:100:salt")));
+test("commitment mismatch",()=>assert.notEqual(c.commitment("intent:100","salt"),c.commitment("intent:999","salt")));
+test("nullifier replay",()=>{const r=new c.Registry();r.lockRules({cap:100});r.claim("p","l","Bronze",50);assert.throws(()=>r.claim("p","l","Bronze",50),/replay/)});
+test("cap violation",()=>{const r=new c.Registry();assert.throws(()=>r.claim("p","l","Bronze",101),/cap/)});
+test("rules locked",()=>{const r=new c.Registry();r.lockRules({});assert.throws(()=>r.lockRules({}),/locked/)});
+test("receipt",()=>{const r=new c.Registry();const x=r.claim("p","l","Silver",200);assert.ok(x.receipt.length===64)});
+test("nullifier hides passport",()=>assert.ok(!c.nullifier("secret-passport","launch").includes("secret")));
